@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nhungcanva</title>
+<style>
+  :root { --bg:#f5f6fa; --card:#fff; --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; --accent:#7c3aed; --accent-2:#00c4cc; --danger:#dc2626; }
+  * { box-sizing: border-box; }
+  button, input, select { font-family: "Segoe UI", Arial, sans-serif; }
+  body { margin:0; font-family: "Segoe UI", Arial, sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:#fff; padding:14px 22px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; box-shadow:0 2px 6px rgba(0,0,0,.1); }
+  header h1 { margin:0; font-size:22px; flex:1; cursor:pointer; letter-spacing:.2px; }
+  .layout { display:flex; min-height:calc(100vh - 62px); }
+
+  /* Thanh menu bên trái */
+  aside { width:260px; flex-shrink:0; background:#ebe9fb; padding:14px 12px 16px; display:flex; flex-direction:column; }
+  #side-list { display:flex; flex-direction:column; gap:3px; }
+  .nav-h { font-size:12px; letter-spacing:.04em; text-transform:uppercase; color:#7c7aa0; margin:18px 10px 8px; font-weight:700; }
+  .nav-h:first-child { margin-top:4px; }
+  .nav-i { display:flex; align-items:center; gap:12px; width:100%; border:0; background:none; padding:7px 10px; border-radius:12px; font-size:14.5px; font-weight:400; color:#1f1d3a; cursor:pointer; text-align:left; font-family:inherit; }
+  .nav-i:hover { background:rgba(124,58,237,.08); }
+  .nav-i.active { background:#d6d0f5; color:#3b2a8a; }
+  .nav-i.main { font-weight:700; }
+  .nav-i .ico { width:18px; text-align:center; }
+  .tile { width:30px; height:30px; border-radius:9px; display:inline-flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0; }
+  .chev { margin-left:auto; color:#6b6890; font-size:20px; line-height:1; }
+  .side-foot { margin-top:auto; border-top:1px solid var(--line); padding-top:8px; display:flex; flex-direction:column; gap:2px; }
+
+  main { flex:1; min-width:0; padding:26px 30px; max-width:1140px; }
+  .page-h { margin-bottom:18px; }
+  .page-h h1 { margin:4px 0 2px; font-size:24px; font-weight:700; }
+  .crumb { font-size:12px; color:var(--muted); }
+  .page-h .sub { color:var(--muted); font-size:14px; }
+  .page-h .acts { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+
+  .btn { border:0; border-radius:8px; padding:9px 14px; font-size:14px; cursor:pointer; background:#fff; color:var(--ink); text-decoration:none; display:inline-block; font-family:inherit; }
+  .btn.primary { background:var(--accent); color:#fff; }
+  .btn.canva { background:var(--accent-2); color:#042f33; font-weight:600; }
+  .btn.danger { background:#fee2e2; color:var(--danger); }
+  .btn.ghost { background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.55); }
+  .btn.small { padding:6px 10px; font-size:13px; }
+  .btn.outline { background:#fff; border:1px solid var(--line); }
+  .card { background:var(--card); border-radius:12px; padding:18px 20px; box-shadow:0 1px 3px rgba(0,0,0,.06); margin-bottom:20px; }
+  .card h2 { margin:0 0 12px; font-size:17px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:16px; }
+  .folder { cursor:pointer; border:1px solid var(--line); border-radius:12px; padding:18px; background:var(--card); transition:.15s; }
+  .folder:hover { border-color:var(--accent); transform:translateY(-2px); box-shadow:0 4px 12px rgba(124,58,237,.12); }
+  .folder .name { font-weight:600; font-size:16px; margin-bottom:6px; }
+  .folder .count { color:var(--muted); font-size:13px; }
+  form.row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  input, select { padding:9px 10px; border:1px solid var(--line); border-radius:8px; font-size:14px; min-width:0; font-family:inherit; }
+  input.grow { flex:1; min-width:200px; }
+  .igrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:16px; }
+  .icard { border:1px solid var(--line); border-radius:12px; padding:12px; background:#fff; display:flex; flex-direction:column; gap:10px; }
+  .thumb { position:relative; width:100%; aspect-ratio:1 / 1; border-radius:10px; overflow:hidden; color:#fff; }
+  .thumb svg { position:absolute; inset:0; width:100%; height:100%; }
+  .thumb .label { position:absolute; left:10px; right:10px; bottom:10px; font-weight:700; font-size:15px; text-shadow:0 1px 4px rgba(0,0,0,.35); word-wrap:break-word; }
+  .thumb .tag { position:absolute; top:10px; left:10px; background:rgba(255,255,255,.85); color:var(--ink); }
+  .icard .sub { color:var(--muted); font-size:12px; }
+  .icard .actions { display:flex; gap:6px; flex-wrap:wrap; }
+  .tag { background:#ede9fe; color:var(--accent); font-size:12px; padding:3px 8px; border-radius:999px; white-space:nowrap; }
+  .muted { color:var(--muted); font-size:13px; }
+  .hidden { display:none !important; }
+  .readonly .ro-hide, .readonly [data-act="export"] { display:none !important; }
+  .empty { color:var(--muted); padding:12px 0; }
+
+  /* Panel banner bên phải (trang chủ) */
+  .promo { width:330px; flex-shrink:0; background:var(--card); border-left:1px solid var(--line); padding:22px 20px; overflow-y:auto; }
+  .promo h2 { margin:0 0 4px; font-size:17px; }
+  .pcard { margin-top:16px; }
+  .pimg svg { width:100%; height:auto; display:block; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,.12); }
+  .pcard .btn { width:100%; margin-top:8px; }
+
+  /* Trang chủ */
+  .hero { position:relative; height:260px; border-radius:14px; overflow:hidden; margin-bottom:20px; box-shadow:0 2px 8px rgba(0,0,0,.1); }
+  .slide { position:absolute; inset:0; color:#fff; display:flex; align-items:center; padding:40px 64px; opacity:0; transition:opacity .6s; }
+  .slide.on { opacity:1; }
+  .sbody { max-width:560px; }
+  .kicker { font-size:12px; letter-spacing:.08em; text-transform:uppercase; opacity:.85; }
+  .hero h3 { font-size:28px; margin:8px 0; }
+  .hero p { margin:0 0 14px; font-size:15px; line-height:1.5; }
+  .hero .btn { background:#fff; color:var(--ink); font-weight:600; }
+  .arrow { position:absolute; top:50%; transform:translateY(-50%); background:rgba(255,255,255,.25); color:#fff; border:0; width:40px; height:40px; border-radius:50%; font-size:24px; cursor:pointer; }
+  .arrow:hover { background:rgba(255,255,255,.45); }
+  .arrow.prev { left:12px; }
+  .arrow.next { right:12px; }
+  .dots { position:absolute; bottom:12px; left:0; right:0; display:flex; justify-content:center; gap:8px; }
+  .dot { width:10px; height:10px; border-radius:50%; border:0; background:rgba(255,255,255,.5); cursor:pointer; padding:0; }
+  .dot.on { background:#fff; }
+  .intro p { line-height:1.6; margin:0 0 6px; }
+  .features { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-top:14px; }
+  .feat { background:#f5f3ff; border-radius:10px; padding:14px; }
+  .feat b { color:var(--accent); display:block; margin-bottom:4px; }
+  .feat span { color:var(--muted); font-size:13px; line-height:1.5; }
+  .quick { display:flex; gap:10px; flex-wrap:wrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="home">Nhungcanva</h1>
+  <a class="btn canva small ro-hide" id="btn-open-canva" target="_blank" rel="noopener">Mở Canva của tôi</a>
+</header>
+
+<div class="layout">
+  <aside>
+    <nav id="side-list"></nav>
+    <div class="side-foot ro-hide">
+      <div class="nav-h">Hệ thống</div>
+      <button class="nav-i" id="btn-settings"><span class="ico">⚙️</span><span>Cài đặt</span></button>
+      <button class="nav-i" id="btn-export"><span class="ico">⬇️</span><span>Xuất sao lưu</span></button>
+      <button class="nav-i" id="btn-import"><span class="ico">⬆️</span><span>Nhập sao lưu</span></button>
+      <button class="nav-i" id="btn-share"><span class="ico">🔗</span><span>Xuất bản cho khách</span></button>
+      <input type="file" id="file-import" accept="application/json" class="hidden">
+    </div>
+  </aside>
+
+  <main>
+    <section id="view-settings" class="card hidden">
+      <h2>Cài đặt</h2>
+      <p class="muted">Dán link trang chủ Canva của chị (https://www.canva.com/...). Nút "Mở Canva của tôi" sẽ dùng link này.</p>
+      <form class="row" id="form-settings">
+        <input class="grow" id="canva-home" placeholder="https://www.canva.com/..." value="">
+        <button class="btn primary" type="submit">Lưu</button>
+      </form>
+    </section>
+
+    <div id="content"></div>
+  </main>
+  <aside class="promo hidden ro-hide" id="promo"></aside>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const KEY = "nhungcanva-v1";
+  // Bản cho khách (chỉ xem) do nút "Xuất bản cho khách" tạo ra sẽ thay dòng này
+  const BUILD = { readOnly: false, data: null };
+  const READ_ONLY = BUILD.readOnly;
+  const TYPES = ["Banner", "Feedback", "Bài đăng", "Khác"];
+  const TYPE_ICON = { "Banner": "🖼️", "Feedback": "💬", "Bài đăng": "📱", "Khác": "🗂️" };
+  const CREATE_URL = "https://www.canva.com/create/instagram-posts/";
+
+  let state = load();
+  let view = { name: "home" };   // home | clients | client | category
+  let slide = 0;
+  const SLIDES = [
+    { kicker: "Nhungcanva", title: "Quản lý thiết kế cho từng khách hàng",
+      text: "Mỗi khách hàng một thư mục. Banner, feedback, bài đăng đều nằm gọn trong đó.",
+      bg: "linear-gradient(120deg,#7c3aed,#00c4cc)" },
+    { kicker: "Mở nhanh", title: "Một lần bấm là vào thẳng Canva",
+      text: "Dán link thiết kế một lần, sau đó bấm \"Mở trên Canva\" là mở đúng thiết kế trong tài khoản của chị.",
+      bg: "linear-gradient(120deg,#f59e0b,#ef4444)" },
+    { kicker: "Sản phẩm", title: "Xem mọi thiết kế theo loại",
+      text: "Banner, Feedback, Bài đăng, Khác: xem tất cả thiết kế của mọi khách hàng ở một chỗ.",
+      bg: "linear-gradient(120deg,#10b981,#3b82f6)", btn: "Xem sản phẩm", act: "tab-cat" },
+    { kicker: "An toàn", title: "Sao lưu dữ liệu ra file",
+      text: "Xuất file sao lưu để giữ an toàn. Có thể nhập lại khi đổi máy hoặc đổi trình duyệt.",
+      bg: "linear-gradient(120deg,#475569,#94a3b8)", btn: "Xuất sao lưu", act: "export" }
+  ];
+
+  function load() {
+    if (BUILD.data) return BUILD.data;
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY));
+      if (s && Array.isArray(s.clients)) return s;
+    } catch (e) {}
+    return { canvaHome: "", clients: [] };
+  }
+  function save() { if (READ_ONLY) return; localStorage.setItem(KEY, JSON.stringify(state)); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function $(id) { return document.getElementById(id); }
+  function esc(t) { const d = document.createElement("div"); d.textContent = t == null ? "" : String(t); return d.innerHTML; }
+  function isHttp(u) { return /^https?:\/\//i.test(u || ""); }
+  function findClient(id) { return state.clients.find(c => c.id === id); }
+  function allItems() {
+    const out = [];
+    state.clients.forEach(c => c.items.forEach(it => out.push({ c: c, it: it })));
+    return out;
+  }
+  function canvaHome() { return state.canvaHome || "https://www.canva.com/"; }
+  function countItems(type) {
+    const all = allItems();
+    return type === "all" ? all.length : all.filter(x => x.it.type === type).length;
+  }
+
+  function go(v) { view = v; render(); window.scrollTo(0, 0); }
+  function render() { renderSide(); renderMain(); $("promo").classList.toggle("hidden", view.name !== "home"); }
+
+  // ---------- Thanh menu ----------
+  const TYPE_COLOR = { "Banner": "#8b5cf6", "Feedback": "#f97316", "Bài đăng": "#10b981", "Khác": "#64748b" };
+  function navItem(label, icon, color, active, attrs, chev) {
+    return '<button class="nav-i' + (active ? " active" : "") + (chev ? "" : " main") + '" ' + attrs + '>' +
+      '<span class="tile" style="background:' + color + '">' + icon + '</span>' +
+      '<span>' + esc(label) + '</span>' +
+      (chev ? '<span class="chev">›</span>' : '') + '</button>';
+  }
+
+  function renderSide() {
+    let h = "";
+    h += '<div class="nav-h">Giới thiệu</div>';
+    h += navItem("Trang chủ", "🏠", "#7c3aed", view.name === "home", 'data-nav="home"', false);
+
+    h += '<div class="nav-h">Khách hàng</div>';
+    h += navItem("Tổng hợp khách hàng", "👥", "#0ea5e9", view.name === "clients", 'data-nav="clients"', false);
+    state.clients.forEach(c => {
+      h += navItem(c.name, "📁", "#f59e0b", view.name === "client" && view.cid === c.id,
+        'data-nav="client" data-cid="' + c.id + '"', true);
+    });
+
+    h += '<div class="nav-h">Sản phẩm</div>';
+    h += navItem("Tổng hợp sản phẩm", "🎨", "#ec4899", view.name === "category" && view.type === "all", 'data-nav="category" data-type="all"', false);
+    TYPES.forEach(t => {
+      h += navItem(t, TYPE_ICON[t], TYPE_COLOR[t], view.name === "category" && view.type === t,
+        'data-nav="category" data-type="' + esc(t) + '"', true);
+    });
+
+    $("side-list").innerHTML = h;
+  }
+
+  // ---------- Hình minh họa ----------
+  const THUMB = {
+    "Banner":    { from: "#7c3aed", to: "#00c4cc" },
+    "Feedback":  { from: "#f59e0b", to: "#ef4444" },
+    "Bài đăng":  { from: "#10b981", to: "#3b82f6" },
+    "Khác":      { from: "#64748b", to: "#94a3b8" }
+  };
+  function thumbHtml(it) {
+    const t = THUMB[it.type] || THUMB["Khác"];
+    const gid = "g" + it.id;
+    const svg =
+      '<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+        '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0" stop-color="' + t.from + '"/><stop offset="1" stop-color="' + t.to + '"/></linearGradient></defs>' +
+        '<rect width="200" height="200" fill="url(#' + gid + ')"/>' +
+        '<circle cx="160" cy="50" r="48" fill="#fff" opacity=".18"/>' +
+        '<circle cx="30" cy="160" r="60" fill="#fff" opacity=".12"/>' +
+        '<rect x="40" y="70" width="120" height="14" rx="7" fill="#fff" opacity=".55"/>' +
+        '<rect x="40" y="96" width="80" height="10" rx="5" fill="#fff" opacity=".35"/>' +
+      '</svg>';
+    return '<div class="thumb">' + svg +
+      '<span class="tag">' + esc(it.type) + '</span>' +
+      '<div class="label">' + esc(it.name) + '</div></div>';
+  }
+
+  function itemCard(it, c, showClient) {
+    return '<div class="icard">' +
+      thumbHtml(it) +
+      (showClient ? '<div class="sub">📁 ' + esc(c.name) + '</div>' : '') +
+      '<div class="actions">' +
+        '<button class="btn canva small" data-act="open" data-cid="' + c.id + '" data-iid="' + it.id + '">Mở trên Canva</button>' +
+        '<button class="btn small ro-hide" data-act="edit-link" data-cid="' + c.id + '" data-iid="' + it.id + '">Sửa link</button>' +
+        '<button class="btn danger small ro-hide" data-act="del" data-cid="' + c.id + '" data-iid="' + it.id + '">Xóa</button>' +
+      '</div></div>';
+  }
+
+  function pageHead(title, crumb, sub, acts) {
+    return '<div class="page-h"><div class="crumb">' + crumb + '</div>' +
+      '<h1>' + esc(title) + '</h1>' +
+      (sub ? '<div class="sub">' + sub + '</div>' : '') +
+      (acts ? '<div class="acts">' + acts + '</div>' : '') + '</div>';
+  }
+
+  // ---------- Nội dung chính ----------
+  function renderMain() {
+    const el = $("content");
+
+    if (view.name === "client") {
+      const c = findClient(view.cid);
+      if (!c) { view = { name: "home" }; return renderMain(); }
+      el.innerHTML =
+        pageHead(c.name, 'Khách hàng › ' + esc(c.name), c.items.length + " sản phẩm",
+          '<button class="btn outline small" data-act="clients">← Tất cả khách hàng</button>' +
+          '<button class="btn outline small ro-hide" data-act="rename-client" data-cid="' + c.id + '">Sửa tên</button>' +
+          '<button class="btn danger small ro-hide" data-act="del-client" data-cid="' + c.id + '">Xóa khách hàng</button>') +
+        '<div class="card ro-hide"><h2>Thêm thiết kế</h2>' +
+        '<form class="row" id="form-item">' +
+          '<select id="item-type">' + TYPES.map(t => '<option>' + esc(t) + '</option>').join("") + '</select>' +
+          '<input class="grow" id="item-name" placeholder="Tên thiết kế, ví dụ: Feedback khách A tháng 12" required>' +
+          '<input class="grow" id="item-url" placeholder="Dán link Canva của thiết kế">' +
+          '<button class="btn primary" type="submit">Lưu</button>' +
+        '</form></div>' +
+        '<div class="card"><h2>Sản phẩm thiết kế</h2>' +
+        (c.items.length
+          ? '<div class="igrid">' + c.items.map(it => itemCard(it, c, false)).join("") + '</div>'
+          : '<p class="empty">Chưa có thiết kế nào.</p>') +
+        '</div>';
+
+    } else if (view.name === "category") {
+      const title = view.type === "all" ? "Tất cả sản phẩm" : view.type;
+      const rows = allItems().filter(x => view.type === "all" || x.it.type === view.type);
+      el.innerHTML =
+        pageHead(title, 'Sản phẩm › ' + esc(title), rows.length + " thiết kế") +
+        '<div class="card">' +
+        (rows.length
+          ? '<div class="igrid">' + rows.map(x => itemCard(x.it, x.c, true)).join("") + '</div>'
+          : '<p class="empty">Chưa có thiết kế nào thuộc mục này.</p>') +
+        '</div>';
+
+    } else if (view.name === "clients") {
+      el.innerHTML =
+        pageHead("Khách hàng", "Khách hàng", state.clients.length + " khách hàng") +
+        '<div class="card ro-hide"><h2>Thêm khách hàng</h2><form class="row" id="form-client">' +
+          '<input class="grow" id="client-name" placeholder="Tên khách hàng mới" required>' +
+          '<button class="btn primary" type="submit">+ Thêm khách hàng</button>' +
+        '</form></div>' +
+        '<div class="grid">' + state.clients.map(c =>
+          '<div class="folder" data-nav="client" data-cid="' + c.id + '">' +
+          '<div class="name">📁 ' + esc(c.name) + '</div>' +
+          '<div class="count">' + c.items.length + ' sản phẩm</div></div>').join("") + '</div>' +
+        (state.clients.length ? "" : '<p class="empty">Chưa có khách hàng nào. Thêm khách hàng đầu tiên ở trên.</p>');
+
+    } else {
+      // Giới thiệu (trang chủ)
+      el.innerHTML =
+        '<section class="hero">' +
+          SLIDES.map((s, i) =>
+            '<div class="slide' + (i === slide ? ' on' : '') + '" style="background:' + s.bg + '">' +
+              '<div class="sbody"><span class="kicker">' + esc(s.kicker) + '</span>' +
+              '<h3>' + esc(s.title) + '</h3><p>' + esc(s.text) + '</p>' +
+              (s.btn ? '<button class="btn" data-act="' + s.act + '">' + esc(s.btn) + '</button>' : '') +
+              '</div></div>').join("") +
+          '<button class="arrow prev" data-act="prev" aria-label="Trước">‹</button>' +
+          '<button class="arrow next" data-act="next" aria-label="Sau">›</button>' +
+          '<div class="dots">' + SLIDES.map((s, i) =>
+            '<button class="dot' + (i === slide ? ' on' : '') + '" data-act="goto" data-i="' + i + '" aria-label="Trang ' + (i + 1) + '"></button>').join("") +
+          '</div></section>' +
+        '<section class="card intro ro-hide"><h2>Giới thiệu Nhungcanva</h2>' +
+          '<p>Nhungcanva giúp chị quản lý thiết kế Canva cho từng khách hàng: tạo thư mục cho mỗi khách, lưu link từng thiết kế và mở nhanh trong tài khoản Canva của chị.</p>' +
+          '<p>Mọi dữ liệu nằm trên máy này. Chị nên xuất sao lưu định kỳ.</p>' +
+          '<div class="features">' +
+            '<div class="feat"><b>Theo khách hàng</b><span>Mỗi khách một thư mục, gom đủ banner, feedback, bài đăng.</span></div>' +
+            '<div class="feat"><b>Mở ngay trên Canva</b><span>Bấm một nút để vào đúng thiết kế đã lưu.</span></div>' +
+            '<div class="feat"><b>Tạo ảnh vuông</b><span>Thêm thiết kế mới trên Canva rồi dán link về app.</span></div>' +
+          '</div></section>' +
+        '<section class="card"><h2>Bắt đầu nhanh</h2><div class="quick">' +
+          '<button class="btn primary" data-act="clients">Quản lý khách hàng</button>' +
+          '<button class="btn outline" data-act="all-products">Xem tất cả sản phẩm</button>' +
+        '</div></section>';
+    }
+  }
+
+  // ---------- Sự kiện: menu ----------
+  $("side-list").addEventListener("click", e => {
+    const b = e.target.closest("[data-nav]");
+    if (!b) return;
+    const n = b.dataset.nav;
+    if (n === "home") go({ name: "home" });
+    else if (n === "clients") go({ name: "clients" });
+    else if (n === "client") go({ name: "client", cid: b.dataset.cid });
+    else if (n === "category") go({ name: "category", type: b.dataset.type });
+  });
+
+  $("home").addEventListener("click", () => go({ name: "home" }));
+
+  // ---------- Sự kiện: nội dung ----------
+  $("content").addEventListener("click", e => {
+    const folder = e.target.closest(".folder[data-nav]");
+    if (folder) { go({ name: "client", cid: folder.dataset.cid }); return; }
+    const btn = e.target.closest("button[data-act]");
+    if (!btn) return;
+    const act = btn.dataset.act;
+    if (act === "home") { go({ name: "home" }); return; }
+    if (act === "clients") { go({ name: "clients" }); return; }
+    if (act === "all-products") { go({ name: "category", type: "all" }); return; }
+    if (act === "prev") { showSlide(slide - 1); return; }
+    if (act === "next") { showSlide(slide + 1); return; }
+    if (act === "goto") { showSlide(Number(btn.dataset.i)); return; }
+    if (act === "tab-cat") { go({ name: "category", type: "all" }); return; }
+    if (act === "export") { $("btn-export").click(); return; }
+    if (act === "rename-client") {
+      const c = findClient(btn.dataset.cid);
+      if (!c) return;
+      const name = prompt("Tên khách hàng mới:", c.name);
+      if (name === null) return;
+      const clean = name.trim();
+      if (!clean) return;
+      c.name = clean;
+      save(); render();
+      return;
+    }
+    if (act === "del-client") {
+      const c = findClient(btn.dataset.cid);
+      if (!c) return;
+      if (!confirm('Xóa khách hàng "' + c.name + '" và toàn bộ thiết kế của họ khỏi app? (Thiết kế trên Canva vẫn còn.)')) return;
+      state.clients = state.clients.filter(x => x.id !== c.id);
+      save(); go({ name: "clients" });
+      return;
+    }
+    const c = findClient(btn.dataset.cid);
+    if (!c) return;
+    const it = c.items.find(x => x.id === btn.dataset.iid);
+    if (!it) return;
+    if (act === "open") {
+      if (!isHttp(it.url)) { alert("Thiết kế này chưa có link Canva. Bấm 'Sửa link' để dán link."); return; }
+      window.open(it.url, "_blank", "noopener");
+    } else if (act === "edit-link") {
+      const url = prompt('Dán link Canva của thiết kế "' + it.name + '":', it.url || "");
+      if (url === null) return;
+      const clean = url.trim();
+      if (clean && !isHttp(clean)) { alert("Link phải bắt đầu bằng https://"); return; }
+      it.url = clean; save(); render();
+    } else if (act === "del") {
+      if (!confirm('Xóa thiết kế "' + it.name + '" khỏi app?')) return;
+      c.items = c.items.filter(x => x.id !== it.id);
+      save(); render();
+    }
+  });
+
+  $("content").addEventListener("submit", e => {
+    e.preventDefault();
+    if (e.target.id === "form-client") {
+      const name = $("client-name").value.trim();
+      if (!name) return;
+      state.clients.push({ id: uid(), name: name, items: [] });
+      save(); render();
+    } else if (e.target.id === "form-item") {
+      const c = view.name === "client" ? findClient(view.cid) : null;
+      if (!c) return;
+      const name = $("item-name").value.trim();
+      const url = $("item-url").value.trim();
+      if (!name) return;
+      if (url && !isHttp(url)) { alert("Link Canva phải bắt đầu bằng https://"); return; }
+      c.items.push({ id: uid(), type: $("item-type").value, name: name, url: url });
+      save(); render();
+    }
+  });
+
+  // ---------- Cài đặt ----------
+  $("btn-settings").addEventListener("click", () => {
+    $("canva-home").value = state.canvaHome || "";
+    $("view-settings").classList.toggle("hidden");
+  });
+  $("form-settings").addEventListener("submit", e => {
+    e.preventDefault();
+    const v = $("canva-home").value.trim();
+    if (v && !isHttp(v)) { alert("Link phải bắt đầu bằng https://"); return; }
+    state.canvaHome = v;
+    save(); updateCanvaButton();
+    $("view-settings").classList.add("hidden");
+  });
+  function updateCanvaButton() { $("btn-open-canva").href = canvaHome(); }
+
+  // ---------- Sao lưu ----------
+  $("btn-export").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "nhungcanva-sao-luu-" + new Date().toISOString().slice(0, 10) + ".json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  $("btn-import").addEventListener("click", () => $("file-import").click());
+  $("file-import").addEventListener("change", e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const s = JSON.parse(reader.result);
+        if (!s || !Array.isArray(s.clients)) throw new Error("bad");
+        if (!confirm("Nhập sao lưu sẽ thay thế toàn bộ dữ liệu hiện tại. Tiếp tục?")) return;
+        state = s; save();
+        view = { name: "home" };
+        updateCanvaButton(); render();
+      } catch (err) { alert("File sao lưu không hợp lệ."); }
+      e.target.value = "";
+    };
+    reader.readAsText(f);
+  });
+
+  // ---------- Slider ----------
+  function showSlide(i) {
+    slide = (i + SLIDES.length) % SLIDES.length;
+    document.querySelectorAll(".slide").forEach((s, k) => s.classList.toggle("on", k === slide));
+    document.querySelectorAll(".dot").forEach((d, k) => d.classList.toggle("on", k === slide));
+  }
+  setInterval(() => {
+    if (view.name === "home" && document.querySelector(".hero")) showSlide(slide + 1);
+  }, 5000);
+
+  // ---------- Banner giới thiệu (vuông 1080×1080, tải PNG để đăng) ----------
+  const BANNERS = [
+    { id: "gioi-thieu", kicker: "NHUNGCANVA", lines: ["Thiết kế trọn gói", "cho thương hiệu của bạn"], sub: "Banner · Feedback · Bài đăng", c1: "#7c3aed", c2: "#00c4cc" },
+    { id: "thu-muc", kicker: "NHUNGCANVA", lines: ["Mỗi khách hàng", "một thư mục riêng"], sub: "Gọn gàng, dễ tìm, dễ cập nhật", c1: "#f59e0b", c2: "#ef4444" },
+    { id: "dang-dung-lich", kicker: "NHUNGCANVA", lines: ["Thiết kế nhanh", "đăng đúng lịch"], sub: "Sẵn sàng cho mọi chiến dịch", c1: "#10b981", c2: "#3b82f6" }
+  ];
+  function bannerSvg(b) {
+    const gid = "bg-" + b.id;
+    const lines = b.lines.map((t, i) =>
+      '<text x="90" y="' + (430 + i * 120) + '" font-family="Segoe UI, Arial, sans-serif" font-size="96" font-weight="700" fill="#fff">' + esc(t) + '</text>').join("");
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080">' +
+      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + b.c1 + '"/><stop offset="1" stop-color="' + b.c2 + '"/></linearGradient></defs>' +
+      '<rect width="1080" height="1080" fill="url(#' + gid + ')"/>' +
+      '<circle cx="900" cy="170" r="280" fill="#fff" opacity=".12"/>' +
+      '<circle cx="110" cy="980" r="340" fill="#fff" opacity=".1"/>' +
+      '<text x="90" y="170" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="600" fill="#fff" opacity=".9" letter-spacing="6">' + esc(b.kicker) + '</text>' +
+      lines +
+      '<text x="90" y="930" font-family="Segoe UI, Arial, sans-serif" font-size="42" fill="#fff" opacity=".92">' + esc(b.sub) + '</text>' +
+      '</svg>';
+  }
+  function renderPromo() {
+    $("promo").innerHTML =
+      '<h2>Banner giới thiệu</h2>' +
+      '<p class="muted">Tải về rồi đăng cho khách. Mỗi ảnh 1080 × 1080 px.</p>' +
+      BANNERS.map(b =>
+        '<div class="pcard"><div class="pimg">' + bannerSvg(b) + '</div>' +
+        '<button class="btn primary" data-act="dl-banner" data-id="' + b.id + '">Tải PNG</button></div>').join("");
+  }
+  function downloadBanner(id) {
+    const b = BANNERS.find(x => x.id === id);
+    if (!b) return;
+    const url = URL.createObjectURL(new Blob([bannerSvg(b)], { type: "image/svg+xml;charset=utf-8" }));
+    const img = new Image();
+    img.onload = () => {
+      const cv = document.createElement("canvas");
+      cv.width = 1080; cv.height = 1080;
+      cv.getContext("2d").drawImage(img, 0, 0, 1080, 1080);
+      URL.revokeObjectURL(url);
+      cv.toBlob(pb => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(pb);
+        a.download = "nhungcanva-" + id + ".png";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }, "image/png");
+    };
+    img.src = url;
+  }
+  $("promo").addEventListener("click", e => {
+    const btn = e.target.closest("button[data-act='dl-banner']");
+    if (btn) downloadBanner(btn.dataset.id);
+  });
+
+  // ---------- Xuất bản cho khách (bản chỉ xem, kèm dữ liệu hiện tại) ----------
+  $("btn-share").addEventListener("click", () => {
+    const data = JSON.stringify(state).replace(/</g, "\\u003c");
+    const marker = "const BUILD = { readOnly: false, data: null };";
+    let html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    html = html.replace(marker, () => "const BUILD = { readOnly: true, data: " + data + " };");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+    a.download = "nhungcanva-ban-xem-khach.html";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  // ---------- Khởi tạo ----------
+  if (READ_ONLY) document.body.classList.add("readonly");
+  updateCanvaButton();
+  renderPromo();
+  render();
+})();
+</script>
+</body>
+</html>
